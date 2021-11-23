@@ -46,6 +46,35 @@ GO
 
 Ова наредба креира **празну** табелу производа која има дате колоне и у коју треба уписати податке (редове).
 
+Упис података
+
+Наредба само креира табелу и треба је напунити. Можете д акористие наредбу како бисте напунили ову табелу. Пример кода који пуни ову табелу на или бази података је приказан у листингу:
+
+```
+SET IDENTITY_INSERT Product ON
+GO
+
+DECLARE @products NVARCHAR(MAX) = 
+N'[{"ProductID":15,"Name":"Adjustable Race","Color":"Magenta","Size":"62","Price":100.0000,"Quantity":75},{"ProductID":16,"Name":"Bearing Ball","Color":"Magenta","Size":"62","Price":15.9900,"Quantity":90},{"ProductID":17,"Name":"BB Ball Bearing","Color":"Magenta","Size":"62","Price":28.9900,"Quantity":80},{"ProductID":19,"Name":"Sport-100 Helmet, Red","Color":"Red","Size":"72","Price":41.9900,"Quantity":38},{"ProductID":20,"Name":"Sport-100 Helmet, Black","Color":"Black","Size":"72","Price":31.4900,"Quantity":60},{"ProductID":21,"Name":"Mountain Bike Socks, M","Color":"White","Size":"M","Price":560.9900,"Quantity":30},{"ProductID":22,"Name":"Mountain Bike Socks, L","Color":"White","Size":"L","Price":120.9900,"Quantity":20,"Data":{"ManufacturingCost":88.322700,"Type":"Clothes"},"Tags":["sales","promo"]},{"ProductID":23,"Name":"Long-Sleeve Logo Jersey, XL","Color":"Multi","Size":"XL","Price":44.9900,"Quantity":60},{"ProductID":24,"Name":"Road-650 Black, 52","Color":"Black","Size":"52","Price":704.6900,"Quantity":70},{"ProductID":25,"Name":"Mountain-100 Silver, 38","Color":"Silver","Size":"38","Price":359.9900,"Quantity":45,"Data":{"ManufacturingCost":262.792700,"Type":"Bike","MadeIn":"UK"},"Tags":["promo"]},{"ProductID":26,"Name":"Road-250 Black, 48","Color":"Black","Size":"48","Price":299.0200,"Quantity":25},{"ProductID":27,"Name":"ML Bottom Bracket","Price":101.2400,"Quantity":50},{"ProductID":28,"Name":"HL Bottom Bracket","Price":121.4900,"Quantity":65}]'
+INSERT INTO Product (ProductID, Name, Color, Size, Price, Quantity, Data, Tags)
+SELECT ProductID, Name, Color, Size, Price, Quantity, Data, Tags
+FROM OPENJSON (@products) WITH(
+	ProductID int,
+	Name nvarchar(50),
+	Color nvarchar(15),
+	Size nvarchar(5),
+	Price money,
+	Quantity int
+)
+GO
+
+SET IDENTITY_INSERT Product OFF
+GO
+```
+Извршите овај скрипт после наредбе и требало би да добијете табелу са подацима.
+
+
+
 # Пројекат
 
 Пројекат који је генерисан треба променити тако да садржи ког којим се дохватају подаци из базе података и враћају као резултат.
@@ -161,3 +190,5 @@ using Dapper;
 ```
 
 Ова функција враћа производе са задатом бојом када се пошаље захтев на URI *http://localhost:5000/Product/ByColor?color=Silver*
+
+Програмски код којим је имплементиран овај пример можете да нађете на [локацији](https://github.com/RCT-Mihajlo-Pupin-Pancevo/ASP.NET-2022/tree/dapper-sql-web-api). Можете да преузмете овај пример помоћу опције *Download* и промените конекциони стринг тако да референцира базу са којом желите да повежете апликацију.
