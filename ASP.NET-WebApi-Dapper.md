@@ -1,37 +1,38 @@
 # ASP.NET WebApi Dapper
 
-Ovde ćete naći uputstva koja će vam pomoći da napravite veb-servis koji se povezuje sa bazom podataka razmenjujepodatke sa njom.
-- ASP.NET Core WebApi projekat
-- SQL Server ili Azure SQL baza podataka
-- Dapper biblioteka za povezivanje sa bazom podataka
+Овде ћете наћи упутства која ће вам помоћи да направите веб-сервис који се повезује са базом података размењује податке са њом.
+- ASP.NET WebApi пројекат
+- SQL Server или Azure SQL база података
+- Dapper библиотека за повезивање са базом података
 
-Kao prvi korak je potrebno napraviti WebApi projekat. Ovaj projekat se može napraviti pomoću komandne linije sledećom naredbom:
+Као први корак је потребно направити ASP.NET WebApi пројекат. Овај пројекат се може направити помоћу командне линије следећом наредбом:
+
 ```
  dotnet new webapi
 ```
 
-Ova naredba će generisati potrebne fajlove u trenutnom folderu. Projekat će biti nazvan kao i folder.
+Ова наредба ће генерисати потребне фајлове у тренутном фолдеру. Пројекат ће бити назван као и фолдер.
 
-# Paketi
+# Пакети
 
-Paketi su biblioteke koje omogućavaju da se uradi nešto što nije moguće u standardnom C# jeziku. Za povezivanje sa bazom podataka se koriste sledeći paketi:
-- **Microsoft.Data.SqlClient** je paket koji omogućava da se uspostavi konekcija sa bazom podataka (SQL Server, Azure SQL) i izvrše upiti.
-- **Dapper** je paket koji omogućava da se učitaju podaci iz baze podataka i pretvore u C# objekte. 
+Пакети су библиотеке које омогућавају да се уради нешто што није могуће у стандардном Ц# језику. За повезивање са базом података се користе следећи пакети:
+- **Microsoft.Data.SqlClient** је пакет који омогућава да се успостави конекција са базом података (SQL server, Azure SQL) и изврше упити.
+- **Dapper** је пакет који омогућава да се учитају подаци из базе података и претворе у C# објекте. 
 
-Ovi paketi se mogu instalirati tako što se unesu sledeće naredbe u komandnoj liniji operativnog sistema:
+Ови пакети се могу инсталирати тако што се унесу следеће наредбе у командној линији оперативног система:
 
 ```
 dotnet add package Dapper
 dotnet add package Microsoft.Data.SqlClient
 ```
-Kada se izvrše ove naredbe u komandnoj liniji u folderu u kome je generisan projekat, projekat se može povezati sa bazom podataka.
+Када се изврше ове наредбе у командној линији у фолдеру у коме је генерисан пројекат, пројекат се може повезати са базом података.
 
-# Baza podataka
+# База података
 
-## Tabela
+## Табела
 
-Potrebna je baza podataka u kojoj će biti tabele koje sadrže redove koje će vratiti veb servis.
-Tabela sa kolonama se može napraviti pomoću sledeće SQL naredbe:
+Потребна је база података у којој ће бити табеле које садрже редове које ће вратити веб сервис.
+Табела са колонама се може направити помоћу следеће SQL наредбе:
 
 ```
 CREATE TABLE Product (
@@ -44,13 +45,14 @@ CREATE TABLE Product (
 )
 GO
 ```
-Ova naredba kreira **praznu** tabelu proizvoda koja ima date kolone i u koju treba upisati podatke (redove).
 
-# Projekat
+Ова наредба креира **празну** табелу производа која има дате колоне и у коју треба уписати податке (редове).
 
-## Objekti za prenos podataka
+# Пројекат
 
-Potrebno je napraviti klasu koja opisuje objekte koji će biti korišćeni kako bi se podaci iz redova tabela učitavali u aplikaciju. Primer ovakve klase je:
+## Објекти за пренос података
+
+Потребно је направити класу која описује објекте који ће бити коришћени како би се подаци из редова табела учитавали у апликацију. Пример овакве класе је:
 
 ```
     public class Product
@@ -63,13 +65,12 @@ Potrebno je napraviti klasu koja opisuje objekte koji će biti korišćeni kako 
         public int Quantity { get; set; }
     }
 ```
+Објекти ове класе морају да имају поља (`ProductID`, `Name`, `Color`) која одговарају колонама истоимене табеле у бази података.
+Свако поље мора да има `{ get; set; }` пар.
 
-Objekti ove klase moraju da imaju polja (`ProductID`, `Name`, `Color`) koja odgovaraju kolonama istoimene tabele u bazi podataka.
-Svako polje mora da ima { get; set; } par.
+## Конекција
 
-## Konekcija
-
-Potrebno je negde upisati informacije koje će omogućiti web-api servisu da se poveže sa bazom podataka. Ove informacije se nazivaju konekcioni string i obično se upisuju u fajl:
+Потребно је негде уписати информације које ће омогућити њеб-апи сервису да се повеже са базом података. Ове информације се називају конекциони стринг и обично се уписују у фајл:
 
 **appsettings.json**
 ```
@@ -77,7 +78,7 @@ Potrebno je negde upisati informacije koje će omogućiti web-api servisu da se 
     "ProductCatalog": "Server={{server name}},1433;Initial Catalog={database name}};User ID={{username}};Password={{password}};Encrypt=True;TrustServerCertificate=False;Connection Timeout=30;Persist Security Info=False;"
   }
 ```
-Podaci o imenu servera, bazi podataka, korisničkom imenu i lozinci bi trebalo da se unesu u ovaj konekcioni string.
+Подаци о имену сервера, бази података, корисничком имену и лозинци би требало да се унесу у овај конекциони стринг.
 
 ## Startup
 
@@ -105,17 +106,17 @@ using Microsoft.Extensions.Configuration;
         }
 ```
 
-## Kontroler
+## Контролер
+Контролер је класа која садржи методе које ће бити позване преко URI адресе, које ће прочтати податке из базе података и вратити их као резултат форматиран као JSON текст.
 
-Kontroler je klasa koja sadrži metode koje će biti pozvane preko URI adrese, koje će pročtati podatke iz baze podataka i vratiti ih kao rezultat formatiran kao JSON tekst.
+Прво је потребно додати **System.Data** и **Dapper** референце у **using** део:
 
-Prvo je potrebno dodati **System.Data** i **Dapper** reference u **using** deo:
 ```
 using System.Data;
 using Dapper;
 ```
+Потом је потребно направити поље контролера типа `ИДбЦоннецтион` и поставити га параметром конструктора:
 
-Potom je potrebno napraviti polje kontrolera tipa `IDbConnection` i postaviti ga parametrom konstruktora:
 ```
         IDbConnection connection = null;
 
@@ -125,7 +126,7 @@ Potom je potrebno napraviti polje kontrolera tipa `IDbConnection` i postaviti ga
         }
 ```
 
-Kada se završi konfigurisanje, potrebno je dodatimetodu kontrolera koja će preko konekcije poslati SQL upit bazi i kojom se definiše koja klasa objekata će biti korišćena za rezultate:
+Када се заврши конфигурисање, потребно је додати методу контролера која ће преко конекције послати SQL упит бази и којом се дефинише која класа објеката ће бити коришћена за резултате:
 
 ```
         [HttpGet]
@@ -135,10 +136,10 @@ Kada se završi konfigurisanje, potrebno je dodatimetodu kontrolera koja će pre
             return products.AsList();
         }
 ```
-Ova funkcija vraća proizvode sa zadatom bojom kada se pošalje zahtev na URI *http://localhost:5000/Product/*
-U ovom primeru je **Product** ime kontrolera `ProductController`.
+Ова функција враћа производе са задатом бојом када се пошаље захтев на URI *http://localhost:5000/Product/*.
+У овом примеру је **Product** име контролера `ProductController`.
 
-> Bitno je da se polja klase `Product` podudaraju sa imenima tabele `Product` kako bi se kolone ispravno mapirale na istoimena polja objekata klase.
+> Битно је да се поља класе `Product` подударају са именима табеле `Product` како би се колоне исправно мапирале на истоимена поља објеката класе.
 
 Поред методе која враћа све производе из базе, могу се додати и додатне методе којима се враћа листа производа по боји, типу, идентификатору, и слично.
 Пример методе која враћа све производе по задатој боји је приказана у следећем примеру:
@@ -153,4 +154,4 @@ U ovom primeru je **Product** ime kontrolera `ProductController`.
         }
 ```
 
-Ova funkcija vraća proizvode sa zadatom bojom kada se pošalje zahtev na URI *http://localhost:5000/Product/ByColor?color=Silver*
+Ова функција враћа производе са задатом бојом када се пошаље захтев на URI *http://localhost:5000/Product/ByColor?color=Silver*
