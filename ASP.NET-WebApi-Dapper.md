@@ -3,8 +3,9 @@
 - SQL Server или Azure SQL база података са табелом коју треба попунити.
 - Dapper библиотека за повезивање са базом података. Ово је такозвани .Net пакет који треба инсталирати.
 
-<iframe width="560" height="315" src="https://www.youtube.com/embed/n5vaU3nqx64" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+Možete videti kratak video ovde:
 
+[![ASP.NET Web API](https://i9.ytimg.com/vi_webp/n5vaU3nqx64/mqdefault.webp?v=61bf0a05&sqp=CIDj_I0G&rs=AOn4CLA8czOB1iyvERRoVHoP0VJmLl-rtA)](https://www.youtube.com/embed/n5vaU3nqx64)
 
 Као први корак је потребно направити ASP.NET WebApi пројекат. Овај пројекат се може направити помоћу командне линије следећом наредбом:
 
